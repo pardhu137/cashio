@@ -1,0 +1,37 @@
+const Colors = {
+  primary: '#00897B',
+  primaryDark: '#00695C',
+  primaryLight: '#4DB6AC',
+  accent: '#FF8F00',
+  accentLight: '#FFB74D',
+  background: '#F4F6F8',
+  surface: '#FFFFFF',
+  card: '#FFFFFF',
+  text: '#1A1D1E',
+  textSecondary: '#6B7280',
+  textTertiary: '#9CA3AF',
+  border: '#E5E7EB',
+  borderLight: '#F0F1F3',
+  success: '#43A047',
+  successLight: '#E8F5E9',
+  warning: '#FB8C00',
+  warningLight: '#FFF3E0',
+  danger: '#E53935',
+  dangerLight: '#FFEBEE',
+  info: '#1E88E5',
+  infoLight: '#E3F2FD',
+  online: '#1E88E5',
+  offline: '#43A047',
+  shadow: 'rgba(0,0,0,0.06)',
+  overlay: 'rgba(0,0,0,0.4)',
+
+  light: {
+    text: '#1A1D1E',
+    background: '#F4F6F8',
+    tint: '#00897B',
+    tabIconDefault: '#9CA3AF',
+    tabIconSelected: '#00897B',
+  },
+};
+
+export default Colors;

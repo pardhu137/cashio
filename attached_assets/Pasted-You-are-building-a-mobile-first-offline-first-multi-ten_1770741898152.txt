@@ -1,0 +1,188 @@
+You are building a mobile-first, offline-first, multi-tenant finance ledger application used for real cash collections and loans.
+This is not a demo app, not a CRUD app, and not a stats dashboard.
+This app must never lose data, never lie, and never confuse the user.
+1️⃣ CORE PHILOSOPHY (NON-NEGOTIABLE)
+This app is built around events, not screens.
+If a financial action happened, it must exist forever.
+Nothing is recalculated by overwriting.
+Nothing disappears after refresh.
+Nothing differs between devices.
+Dashboard and History are derived views, not sources of truth.
+2️⃣ MULTI-TENANT ACCOUNT MODEL
+Any new finance owner can sign up and create their own account
+Each account = one independent finance business
+No account can ever see another account’s data
+Roles:
+Owner (Admin)
+Agent (User)
+Owner can:
+Add / edit / disable / enable users
+Assign users to specific areas only
+Force logout users
+View last-seen & active status
+User rules:
+Cannot change password themselves
+Cannot access unassigned areas
+If disabled while online → logged out instantly
+If disabled while offline → allowed to finish session, logged out when back online
+Offline data is NEVER deleted
+3️⃣ STRUCTURE OF THE BUSINESS
+Hierarchy (must be respected everywhere):
+Copy code
+
+Account
+ └── Area (independent finance)
+      └── Village
+           └── Customer
+                └── Loans
+                     └── Payments
+Each Area is a separate finance
+→ separate dashboard
+→ separate history
+→ separate balance flow
+Never mix areas. Ever.
+4️⃣ AREA CREATION (ONBOARDING FINANCE)
+When creating an Area:
+Ask if this is:
+✅ Fresh finance
+✅ Existing finance (onboarding)
+If onboarding:
+Ask for Opening Balance (BF)
+This balance becomes the base for all future calculations
+Past history is NOT recalculated
+Calculations start from onboarding day forward
+5️⃣ CUSTOMER CREATION (CRITICAL)
+When creating a customer, always collect:
+Name
+Phone
+Customer Serial Number (auto-increment per village)
+Loan Amount Given
+Total Payable Amount (includes interest / margin)
+Total Number of Installments
+Onboarding Old Customer:
+Allow entering:
+Installments already paid
+Amount already paid
+Remaining amount = Payable − Paid
+Remaining installments = Total − Paid
+No history before onboarding date affects dashboard
+6️⃣ LOANS — NEW vs RENEWED (ABSOLUTE RULE)
+New Loan
+Only when customer is created for the first time
+Renewed Loan
+When an existing customer finishes a loan and takes another
+If a customer already exists: ❌ Never label it as “New Loan”
+✅ Always label it as “Renewed Loan”
+Dashboard & History must clearly distinguish these.
+7️⃣ PAYMENTS (ONLINE / OFFLINE / MIXED)
+When recording payment:
+Allow:
+Online amount
+Offline (cash) amount
+Mixed payments must show breakdown clearly
+Deduct from payable amount, not loan given
+Each payment:
+Updates customer card immediately
+Appends one immutable event
+Reflects instantly in dashboard & history (even offline)
+8️⃣ EVENT SYSTEM (SOURCE OF TRUTH)
+Every financial action creates exactly one immutable event:
+Event types include:
+NEW_LOAN
+RENEW_LOAN
+INSTALLMENT_PAYMENT
+EXPENSE
+CAPITAL_ADDED
+ONBOARDING_BALANCE
+Rules:
+Events are append-only
+No event overwrites another
+No event deletes another
+Offline events queue locally and sync later
+Sync must be idempotent (no duplicates)
+9️⃣ DASHBOARD (PER AREA)
+The dashboard answers one question only:
+“How much money should be with me right now?”
+Dashboard must show:
+Opening Balance (BF)
+Total Given
+Total Collected (Online / Offline split)
+VK (Payable − Given for loans issued)
+Expenses
+Capital Added
+Closing Balance (auto-calculated)
+Dashboard must:
+Rebuild only from events
+Never reset on refresh
+Match across devices for same account & area
+🔟 HISTORY (PER AREA)
+History is proof, not a report.
+Rules:
+Chronological (latest first)
+Shows every event
+Never hides earlier events
+Filters:
+Area
+Date
+Event type
+Filters must be compact UI, not stacked bars
+Date = calendar icon
+Area = dropdown
+Type = chips or segmented control
+1️⃣1️⃣ CUSTOMER LIST BEHAVIOR (FIELD-FRIENDLY UX)
+Unpaid customers appear at top
+Fully paid customers sink to bottom
+Paid today → move down immediately
+Next unpaid → automatically comes up
+Serial number search must work instantly.
+1️⃣2️⃣ OFFLINE-FIRST GUARANTEE
+The app must:
+Work fully offline
+Show correct dashboard & history offline
+Sync silently when online
+Resolve multi-device edits safely
+Never discard offline work
+Never require internet to view today’s truth
+Offline logout:
+Data preserved
+Login blocked until owner approval
+Sync resumes after login
+1️⃣3️⃣ DELETE & SAFETY RULES
+Allow delete actions with warnings:
+Delete customer
+Delete village
+Delete area
+Rules:
+Show irreversible warning
+Allow owner to proceed
+Never silently block delete
+Never leave UI inconsistent with backend
+1️⃣4️⃣ UI / UX EXPECTATIONS (VERY IMPORTANT)
+This is a mobile app, not a web admin panel.
+UI must:
+Use readable font sizes (no tiny text)
+Have generous spacing
+Be thumb-friendly
+Avoid stacked filters
+Highlight important numbers
+Use calm colors (Paytm / PhonePe inspiration)
+Smooth transitions
+No clutter
+If it feels “generated”, it is wrong.
+1️⃣5️⃣ FINAL QUALITY BAR
+The app is acceptable only if:
+Dashboard never lies
+History never disappears
+Renewals are never mistaken as new loans
+Offline ≠ broken
+Two devices show same truth
+Owner feels in control
+Agent feels confident
+FINAL INSTRUCTION
+Build this exactly as described.
+Do not simplify.
+Do not merge concepts.
+Do not guess missing logic.
+If something is unclear: → choose data safety over convenience
+→ choose clarity over cleverness
+This app handles real money.

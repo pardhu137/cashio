@@ -1,0 +1,130 @@
+1️⃣ FIX AUTH SYSTEM (CRITICAL)
+Current problem:
+setup.tsx recreates account every reload
+No real login
+No persistent session
+No multi-user
+App is single-device only
+Required Fix:
+A. Remove fake setup logic.
+Instead:
+Implement real authentication using:
+JWT-based login
+Users table in database
+Business table (finance owner)
+Sessions persisted in AsyncStorage
+Database tables to add:
+Copy code
+
+users:
+  id (uuid)
+  name
+  email
+  password_hash
+  role (owner/admin/collector)
+  business_id
+  created_at
+
+businesses:
+  id
+  name
+  created_at
+Behavior:
+First user becomes OWNER
+Login screen appears on app start
+If token exists → auto login
+If not → show login screen
+Do NOT show setup again after first creation
+2️⃣ MULTI-FINANCE SUPPORT
+Right now: App is single ledger.
+Required:
+Every Area must belong to a business_id.
+Every:
+Area
+Village
+Customer
+Loan
+Payment
+Expense
+Capital
+Must include:
+Copy code
+
+business_id
+And queries must always filter by:
+Copy code
+
+WHERE business_id = currentUser.business_id
+This makes app usable for 100 finance owners.
+3️⃣ DASHBOARD FIXES
+Currently working:
+Given
+Collected
+VK
+Expenses
+Capital
+Missing:
+Add split:
+Copy code
+
+Total Collected:
+  Online ₹
+  Offline ₹
+  Mixed ₹
+Calculation: Payment must store:
+Copy code
+
+payment_mode: "online" | "offline" | "mixed"
+online_amount
+offline_amount
+Dashboard should show:
+Online Collection (Blue) Offline Collection (Green) Total Collection (Bold)
+4️⃣ DASHBOARD DATE FILTER
+Currently: Dashboard shows only current date.
+Add:
+Date selector at top: If date selected: Recalculate dashboard totals for that specific date.
+Do NOT break existing logic.
+5️⃣ HISTORY FILTER IMPROVEMENT
+Currently filters:
+All
+New Loan
+Renewed Loan
+Payment
+Expense
+Capital
+Opening Balance
+Add:
+Online Payments
+Offline Payments
+Mixed Payments
+Do NOT stack them vertically. Make horizontally scrollable pill buttons.
+6️⃣ CUSTOMER LIST IMPROVEMENT
+Current problem: If Village A has 100 customers, you must scroll to reach Village B.
+Fix:
+Add village selector dropdown at top:
+Copy code
+
+[ All Villages ▼ ]
+OR
+Make villages collapsible accordion: Tap village name → expand customers.
+7️⃣ CUSTOMER SORTING LOGIC
+For selected date:
+Customers who:
+Have installment due today
+Not yet paid today
+Must appear at TOP.
+After payment: They move to bottom.
+Sorting order:
+Unpaid today
+Partially paid
+Fully paid
+Closed loans
+8️⃣ DO NOT BREAK:
+Renewed vs New loan classification
+Serial auto increment
+Installment tracking
+Immutable event log
+Per-area isolation
+9️⃣ IMPORTANT
+Do NOT redesign entire UI. Improve spacing only. Keep structure.
+Do NOT remove working logic. Only extend missing functionality.
